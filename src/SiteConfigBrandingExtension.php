@@ -154,14 +154,6 @@ class SiteConfigBrandingExtension extends Extension
      */
     public function updateCurrentSiteConfig(SiteConfig $siteConfig): void
     {
-//        if (!$this->owner->config()->get('application_name_overrides_title')) {
-//            return;
-//        }
-//
-//        $appName = LeftAndMain::config()->get('application_name');
-//        if ($appName) {
-//            $siteConfig->Title = $appName;
-//        }
     }
 
     /**

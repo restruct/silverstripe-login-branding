@@ -214,9 +214,6 @@ class SecurityBrandingExtension
         // engine was not loaded yet it fell through to SSViewer::hasTemplate() and fataled.
         // Asking the Injector (not SSTemplateEngine directly) also honours a project that swaps
         // the template engine.
-//        if(ClassInfo::exists('\SilverStripe\TemplateEngine\SSTemplateEngine')){
-//            return \SilverStripe\TemplateEngine\SSTemplateEngine::singleton()->hasTemplate($loginIconTemplates);
-//        }
         if (interface_exists(\SilverStripe\View\TemplateEngine::class)) {
             return Injector::inst()->get(\SilverStripe\View\TemplateEngine::class)->hasTemplate($loginIconTemplates);
         }
