@@ -1,0 +1,23 @@
+/*
+ * Toned-down CMS profile (restruct/silverstripe-login-branding), loaded by
+ * CMSProfileBrandingExtension only for members the `tone_down` setting applies to.
+ *
+ * Every rule is scoped to "the page shows the member profile": the profile's content panel
+ * carries the controller's class names (CMSProfileController, from LeftAndMain::BaseCSSClasses()).
+ * That panel is what the CMS swaps in when navigating without a page load (PJAX), while <body>
+ * and the menu stay, so a body class set by the server would linger in, or be missing from, the
+ * next section; `body:has(...)` follows the content instead. On any other section these rules
+ * match nothing.
+ *
+ * Hidden: the Silverstripe logo next to the site name (shown by the CMS while the menu is
+ * collapsed), the menu list (empty for a member without CMS access), and the bottom toolbar with
+ * the Silverstripe logo and help menu and the collapse/sticky toggles. Kept: the site name (a
+ * link to the site), the member's name and the log-out link, and everything in the profile panel
+ * (form, save button, sudo-mode prompt, MFA fields).
+ * Plain CSS, shipped as-is: comments must stay in this block form.
+ */
+body:has(.cms-content.CMSProfileController) .cms-menu .cms-sitename__link,
+body:has(.cms-content.CMSProfileController) .cms-menu .cms-menu__list,
+body:has(.cms-content.CMSProfileController) .cms-menu .cms-panel-toggle {
+    display: none !important;
+}

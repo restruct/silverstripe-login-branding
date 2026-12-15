@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.2.0 (unreleased)
+
+- Added: an opt-in toned-down CMS profile (`admin/myprofile`) for members who are sent there but
+  are not CMS users. `CMSProfileBrandingExtension.tone_down` (default `false`) set to
+  `'no_cms_access'` (members whose CMS menu would be empty) or `'all'` (every member) hides the
+  menu list, the Silverstripe logo and the help menu on the profile, and puts the site name
+  (`SiteConfig.Title`) in the browser title instead of the CMS application name. The site name,
+  the member's name and the log-out link stay; the profile form, save button, sudo-mode prompt and
+  MFA fields are untouched. It also applies when the profile is opened from another CMS section
+  without a page load. The module does not open the profile itself: that is
+  `CMSProfileController.required_permission_codes: false` in the project (or
+  `restruct/silverstripe-mfa-bundle` 1.13+). See the README section "A toned-down CMS profile for
+  front-end members".
+
 ## 2.1.1 (2026-10-12)
 
 - Added `restruct/silverstripe-favicons` to `suggest`: it generates the favicon, touch icons and web

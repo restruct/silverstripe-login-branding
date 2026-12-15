@@ -12,7 +12,9 @@ What it needs:
   `LbReadmeShowcaseMiddleware` provides the demo states, switched on per request by the
   `lb-readme-shot` cookie: `stock` (login-forms without this module) and `branded` (neutral demo
   branding: `showcase-theme/templates/LoginIcon.ss` from this directory, `app_brand`, `built_by`).
-  Without the cookie the host shows the module's defaults;
+  Without the cookie the host shows the module's defaults. The CMS profile shots log in as the
+  front-end member from `LbFrontEndMemberExtension` and set `tone_down` with the `lb-tone-down`
+  cookie (`LbBrowserVariantMiddleware`);
 - `BROWSER_TARGET_URLS` pointing at that host (only the `ss6` target is used, else the first).
 
 The shared runner in the maintainers' workspace does all of that:
