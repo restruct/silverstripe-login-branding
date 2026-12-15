@@ -24,3 +24,14 @@ Only:
 SilverStripe\SiteConfig\SiteConfig:
   extensions:
     - Restruct\SilverStripe\AdminBranding\SiteConfigBrandingExtension
+
+---
+Name: admin-branding-cms-profile
+Only:
+  moduleexists: 'silverstripe/admin'
+---
+# Opt-in toned-down CMS profile (CMSProfileBrandingExtension.tone_down, default false). Applied
+# to every CMS controller, not only the profile: see the class docblock for why.
+SilverStripe\Admin\LeftAndMain:
+  extensions:
+    - Restruct\SilverStripe\AdminBranding\CMSProfileBrandingExtension

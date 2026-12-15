@@ -1,0 +1,13 @@
+---
+Name: lb-browser-cms-profile
+---
+# BROWSER-TEST FIXTURE ONLY - copied to the scratch host's app/_config/browser-fixtures/ by the
+# runner. Opens admin/myprofile to every signed-in member (as a project sending front-end members
+# there does), and creates such a member on db build (LbFrontEndMemberExtension). The tone_down
+# setting itself is switched per request by LbBrowserVariantMiddleware.
+SilverStripe\Admin\CMSProfileController:
+  required_permission_codes: false
+
+SilverStripe\Security\Member:
+  extensions:
+    - Restruct\LbBrowser\LbFrontEndMemberExtension

@@ -86,3 +86,31 @@ test('expired login page notice', async ({ page, context, baseURL }) => {
     await settled(page);
     await shotLogin(page, 'login-expired-notice.png');
 });
+
+/**
+ * The CMS profile of a front-end member (no group, so no CMS section), as
+ * fixtures/LbFrontEndMemberExtension.php creates one; the fixture config opens admin/myprofile to
+ * every signed-in member. The lb-tone-down cookie sets CMSProfileBrandingExtension.tone_down for
+ * the request (fixtures/LbBrowserVariantMiddleware.php); without it the setting is off.
+ */
+async function shotProfile(page: Page, file: string): Promise<void> {
+    await page.goto('/Security/login?BackURL=/admin/myprofile');
+    await page.locator('input[name="Email"]').fill('frontend-member@example.com');
+    await page.locator('input[name="Password"]').fill('Fr0nt-End-Member-Pass!');
+    await page.locator('[name="action_doLogin"]').click();
+    await expect(page.locator('.cms-content.CMSProfileController')).toBeVisible();
+    await expect(page.locator('body')).not.toHaveClass(/\bloading\b/);
+    await settled(page);
+    // The whole window: the Silverstripe logo and help menu sit at the bottom of the menu panel.
+    await page.screenshot({ path: path.join(IMAGES, file) });
+}
+
+test('CMS profile of a front-end member, tone_down off (default)', async ({ page }) => {
+    await shotProfile(page, 'cms-profile-default.png');
+});
+
+test('CMS profile of a front-end member, tone_down: no_cms_access', async ({ page, context, baseURL }) => {
+    await context.addCookies([{ name: 'lb-tone-down', value: 'no_cms_access', url: baseURL! }]);
+    await shotProfile(page, 'cms-profile-toned-down.png');
+    await expect(page.locator('#cms-menu .cms-help__menu')).toBeHidden();
+});

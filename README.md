@@ -1,8 +1,9 @@
 # Login branding for Silverstripe
 
 Put your own icon, name and credits on the Silverstripe login and lost-password pages instead of
-Silverstripe's, warn users before an expired login page throws away what they typed, and
-optionally make your application name the site name in the CMS. For Silverstripe 5 and 6, on top
+Silverstripe's, warn users before an expired login page throws away what they typed, optionally
+make your application name the site name in the CMS, and optionally tone the CMS down on the
+profile page of members who have no CMS access. For Silverstripe 5 and 6, on top
 of [silverstripe/login-forms](https://github.com/silverstripe/silverstripe-login-forms).
 
 ![The Silverstripe login page with demo branding from this module: a bicycle icon and the name "Acme Cycles" above the login form, and "Built by Example Studio, Powered by Silverstripe" below it](docs/images/login-branded.png)
@@ -240,12 +241,71 @@ SilverStripe\SiteConfig\SiteConfig:
   hide_cms_page_permissions: true
 ```
 
+## A toned-down CMS profile for front-end members
+
+A project can send members who are not CMS users to their CMS profile (`admin/myprofile`), to
+change their name, password, MFA methods or passkeys there; `restruct/silverstripe-mfa-bundle`
+does so from 1.13. Such a member lands in the CMS shell: an empty menu, a Silverstripe logo and a
+Silverstripe help menu at the bottom, and "Silverstripe - My Profile" in the browser tab.
+
+With `tone_down` set, the profile hides the menu list, the Silverstripe logo and the help menu (with
+the collapse and sticky-nav toggles next to it), and the browser title shows the site name instead:
+"Your Site Name - My Profile". The site name and the member's name with the log-out link stay, so
+there is a way back to the site and out. The profile form, its save button, the sudo-mode prompt and
+any MFA or passkey fields are not touched.
+
+Off (the default), and with `tone_down: no_cms_access`:
+
+![The CMS profile of a member without CMS access, default: the site name and the member's name at the top of an empty menu panel, and the Silverstripe logo, help menu and panel toggles at the bottom of it](docs/images/cms-profile-default.png)
+
+![The same profile toned down: the menu panel shows only the site name and the member's name with the log-out link; the Silverstripe logo, help menu and toggles are gone](docs/images/cms-profile-toned-down.png)
+
+```yml
+Restruct\SilverStripe\AdminBranding\CMSProfileBrandingExtension:
+  tone_down: 'no_cms_access' # default: false
+```
+
+| Value | Who gets the toned-down profile |
+|-------|---------------------------------|
+| `false` *(default)* | Nobody: the profile is the normal CMS |
+| `'no_cms_access'` | Members without CMS access: whose CMS menu would be empty, so who can open no CMS section. CMS users keep the normal CMS |
+| `'all'` | Every member, CMS users included |
+
+Any other value counts as `false`. "Without CMS access" is decided by the CMS menu itself: a member
+with any section in the menu (through `CMS_ACCESS_LeftAndMain`, a section's own `CMS_ACCESS_*`
+code, a custom permission code or a `canView()` override) has CMS access. With `'all'`, a CMS user
+who opens the profile from the menu gets the toned-down profile, and the normal CMS again on going
+back to another section.
+
+This module does not open the profile to members without CMS access: the CMS requires the
+`CMS_ACCESS` permission for it (any `CMS_ACCESS_*` code). A project that sends such members there
+opens it itself (`restruct/silverstripe-mfa-bundle` 1.13+ does this):
+
+```yml
+SilverStripe\Admin\CMSProfileController:
+  required_permission_codes: false
+```
+
+The profile then still only ever shows the signed-in member's own record, and every other CMS
+section stays closed to them.
+
+How it works: the extension (applied to every CMS controller) adds the stylesheet
+`client/css/cms-profile-tone-down.css` to the CMS pages of members it applies to. Its rules only act
+while the profile's content is shown (`body:has(.cms-content.CMSProfileController)`), because the
+CMS swaps sections in without reloading the page, so a class on `<body>` would stay behind on the
+next section. The site name is `SiteConfig.Title` (which `application_name_overrides_title` above
+can make the application name); without `silverstripe/siteconfig`, or with an empty title, the
+browser title stays as it was. The stylesheet is exposed from `client/` like the other assets; run
+`composer vendor-expose` after updating if your deployment does not already do so.
+
 ## Requirements
 
 * Silverstripe 5 or 6, with `silverstripe/login-forms`
 * PHP 8.1 or newer
 * `silverstripe/siteconfig` for the SiteConfig title override (optional; the extension is only
   applied when it is installed)
+* `silverstripe/admin` for the toned-down CMS profile (installed with any CMS; the extension is
+  only applied when it is installed)
 
 ## Installation
 
@@ -296,7 +356,7 @@ SS_PHPUNIT_FLUSH=1 vendor/bin/phpunit --testsuite loginbranding
 ```
 
 CI runs the same suite against Silverstripe 5 and 6 on every push; see `.github/workflows/ci.yml`.
-Playwright browser tests of the login page (`tests/browser/`) run in
+Playwright browser tests of the login page and the toned-down CMS profile (`tests/browser/`) run in
 `.github/workflows/browser-tests.yml`. The screenshots in this README are generated by
 `tests/browser/screenshots/`, never edited by hand.
 
