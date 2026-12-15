@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.2.0 (unreleased)
+## 2.2.0 (2026-12-15)
 
 - Added: an opt-in toned-down CMS profile (`admin/myprofile`) for members who are sent there but
   are not CMS users. `CMSProfileBrandingExtension.tone_down` (default `false`) set to
